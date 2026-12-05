@@ -27,13 +27,8 @@ runs:
         COMMIT_MSG_FIRST_LINE=$(printf '%s' "$COMMIT_MESSAGE" | head -1)
         [ -z "$COMMIT_MSG_FIRST_LINE" ] && COMMIT_MSG_FIRST_LINE="$SHORT_SHA"
 
-        EXISTING_ISSUE_NUMBER=$(gh issue list \
-          -R "$OWNER/$REPO" \
-          --state open \
-          --limit 100 \
-          --json number,title \
-          --jq '.[] | select(.title == "[CI] Default branch CI failure") | .number' \
-          | head -1)
+        EXISTING_ISSUE_NUMBER=$(REPOSITORY="$OWNER/$REPO" ISSUE_TITLE="$ISSUE_TITLE" \
+          "${{ github.action_path }}/scripts/find-open-issue-number-by-title.sh")
 
         BODY_FILE=$(mktemp)
         printf 'CI check suite failed on the default branch.\n\n- Commit: [%s](https://github.com/%s/%s/commit/%s)\n- Message: %s\n- Checks: https://github.com/%s/%s/commit/%s/checks\n' \
